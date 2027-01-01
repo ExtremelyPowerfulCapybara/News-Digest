@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Opening Bell -- January 01, 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #dde3e8; font-family: 'DM Sans', sans-serif; padding: 40px 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; background: #f0f3f5; border: 1px solid #cdd4d9; }
+
+  .header { padding: 40px 48px 28px; border-bottom: 2px solid #1a1a1a; }
+  .pub-label { font-size: 9px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: #999; margin-bottom: 10px; }
+  .pub-name { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: #1a1a1a; line-height: 1.1; margin-bottom: 14px; }
+  .pub-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #888; letter-spacing: 1px; }
+
+  /* ── Language toggle ── */
+  .lang-toggle { display: flex; gap: 0; border: 1px solid #cdd4d9; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .lang-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 10px; cursor: pointer; border: none; outline: none;
+    background: transparent; color: #aab4bc; transition: background 0.15s, color 0.15s;
+  }
+  .lang-btn.active { background: #1a1a1a; color: #f5f2ed; }
+  .lang-btn:not(.active):hover { background: #e4e9ec; color: #3a4a54; }
+
+  .lang-en { display: none; }
+
+  .ticker { background: #1a1a1a; padding: 10px 48px; border-bottom: 3px solid #f0f3f5; }
+  .ticker-inner { display: flex; justify-content: space-between; }
+  .tick-item { text-align: center; flex: 1; padding: 6px 8px; border-left: 1px solid #2e2e2e; }
+  .tick-item:first-child { border-left: none; }
+  .tick-label { display: block; font-size: 8px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #555; margin-bottom: 4px; }
+  .tick-val { font-size: 12px; color: #d4cfc8; }
+  .tick-up { color: #6abf7b; font-size: 10px; margin-left: 4px; }
+  .tick-down { color: #d4695a; font-size: 10px; margin-left: 4px; }
+
+  /* ── Secondary market strip (tabbed) ── */
+  .mkt-strip { background: #1a1a1a; }
+  .mkt-tab-nav { display: flex; padding: 0 48px; border-bottom: 1px solid #222; }
+  .mkt-tab-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 8px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 7px 14px 6px; cursor: pointer; border: none; background: transparent;
+    color: #444; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .mkt-tab-btn[data-group="eq"].active { color: #a8c8a0; border-bottom-color: #a8c8a0; }
+  .mkt-tab-btn[data-group="co"].active { color: #d4b87a; border-bottom-color: #d4b87a; }
+  .mkt-tab-btn[data-group="cr"].active { color: #b49ed4; border-bottom-color: #b49ed4; }
+  .mkt-tab-btn:not(.active):hover { color: #777; }
+  .mkt-panel { display: none; padding: 0 48px; }
+  .mkt-panel.visible { display: flex; }
+  .mkt-panel .tick-item { padding: 9px 8px; }
+
+  .editor-note { padding: 28px 48px; }
+  .editor-note p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; color: #444; line-height: 1.8; }
+  .editor-sig { margin-top: 12px; font-size: 10px; color: #999; letter-spacing: 1px; text-transform: uppercase; }
+
+  .divider { display: flex; align-items: center; gap: 12px; padding: 0 48px; }
+  .divider .line { flex: 1; height: 1px; background: #cdd4d9; }
+
+  .sentiment { padding: 24px 48px; }
+  .sentiment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sentiment-label { font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #aab4bc; }
+  .sentiment-reading { font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .sentiment-reading.risk-off { color: #b84a3a; }
+  .sentiment-reading.cautious { color: #9a6a1a; }
+  .sentiment-reading.risk-on  { color: #4a9e6a; }
+  .gauge-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #b84a3a, #e8a030, #4a9e6a); position: relative; margin: 0 7px; }
+  .gauge-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; background: #f0f3f5; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
+  .gauge-marker.risk-off { border: 2px solid #b84a3a; }
+  .gauge-marker.cautious { border: 2px solid #9a6a1a; }
+  .gauge-marker.risk-on  { border: 2px solid #4a9e6a; }
+  .gauge-ticks { display: flex; justify-content: space-between; margin-top: 7px; font-size: 8px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #aab4bc; }
+  .sentiment-context { margin-top: 12px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 13.5px; color: #555; line-height: 1.7; }
+
+  .story { padding: 24px 48px; }
+  .story-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .story-source { font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #999; }
+  .story-tag { font-size: 8px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #aab4bc; border: 1px solid #cdd4d9; padding: 2px 6px; }
+  .story-headline { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #1a1a1a; line-height: 1.3; margin-bottom: 10px; }
+  .story-headline-lead { font-size: 26px; }
+  .lead-label { font-size: 8px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #aab4bc; margin-bottom: 6px; }
+  .story-body { font-size: 13.5px; color: #555; line-height: 1.75; margin-bottom: 10px; }
+  .read-more { display: inline-block; font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #1a1a1a; text-decoration: none; border: 1px solid #1a1a1a; padding: 6px 14px; margin-top: 6px; transition: background 0.15s, color 0.15s; }
+  .read-more:hover { background: #1a1a1a; color: #f5f2ed; }
+  .thread-badge {
+    display: inline-block;
+    font-size: 8px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    background: #1a1a1a; color: #f5f2ed; padding: 3px 9px; border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .context-note {
+    font-size: 12.5px; color: #777; line-height: 1.7; font-style: italic;
+    border-left: 3px solid #cdd4d9; padding-left: 10px;
+    margin: 10px 0;
+  }
+  .narrative-thread { padding: 20px 48px; border-top: 1px solid #e4e9ec; border-bottom: 1px solid #e4e9ec; text-align: center; }
+  .nt-label { font-size: 8px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #aab4bc; margin-bottom: 10px; }
+  .nt-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 17px; color: #3a4a54; line-height: 1.65; margin: 0; }
+
+  .currency { padding: 24px 48px; }
+  .section-title { font-size: 9px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: #aab4bc; margin-bottom: 14px; }
+  .currency-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .currency-toggle { display: flex; gap: 0; border: 1px solid #cdd4d9; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .currency-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 8px; cursor: pointer; border: none; outline: none;
+    background: transparent; color: #aab4bc; transition: background 0.15s, color 0.15s;
+  }
+  .currency-btn.active { background: #1a1a1a; color: #f5f2ed; }
+  .currency-btn:not(.active):hover { background: #e4e9ec; color: #3a4a54; }
+  .currency-table { width: 100%; border-collapse: collapse; }
+  .currency-table th { font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #aab4bc; text-align: left; padding: 0 0 8px; border-bottom: 1px solid #cdd4d9; }
+  .currency-table th:not(:first-child) { text-align: right; }
+  .currency-table td { font-size: 12.5px; color: #3a4a54; padding: 9px 0; border-bottom: 1px solid #e4e9ec; }
+  .currency-table td:not(:first-child) { text-align: right; }
+  .currency-table tr:last-child td { border-bottom: none; }
+  .currency-table .pair { font-weight: 600; color: #1a1a1a; }
+
+  .quote { padding: 28px 48px; background: #e8edf0; }
+  .quote-mark { font-family: 'Playfair Display', serif; font-size: 52px; line-height: 0.5; color: #c8d0d6; display: block; margin-bottom: 8px; }
+  .quote-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; color: #3a4a54; line-height: 1.75; margin-bottom: 12px; }
+  .quote-attr { font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #8a9aa4; }
+
+  .week { padding: 24px 48px; }
+  .timeline { display: flex; flex-direction: column; }
+  .tl-row { display: flex; gap: 16px; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; width: 44px; flex-shrink: 0; }
+  .tl-day { font-size: 8px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #aab4bc; margin-bottom: 5px; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: #c8d0d6; border: 2px solid #f0f3f5; outline: 1px solid #c8d0d6; }
+  .tl-dot.active { background: #3a4a54; outline-color: #3a4a54; }
+  .tl-line { width: 1px; flex: 1; background: #dde3e8; min-height: 16px; margin: 3px 0; }
+  .tl-row:last-child .tl-line { display: none; }
+  .tl-content { padding-bottom: 20px; flex: 1; }
+  .tl-row:last-child .tl-content { padding-bottom: 0; }
+  .tl-tag { font-size: 8px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: #aab4bc; border: 1px solid #cdd4d9; padding: 2px 6px; display: inline-block; margin-bottom: 5px; }
+  .tl-headline { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: #1a1a1a; line-height: 1.35; margin-bottom: 4px; }
+  .tl-body { font-size: 12px; color: #777; line-height: 1.65; }
+
+  .sc-table { width: 100%; border-collapse: collapse; }
+  .sc-day { font-size: 8px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #aab4bc; width: 32px; white-space: nowrap; padding: 0 8px 8px 0; vertical-align: middle; }
+  .sc-track-cell { padding: 0 8px 8px 0; vertical-align: middle; }
+  .sc-track { background: #e4e9ec; height: 20px; width: 100%; }
+  .sc-bar { height: 20px; display: flex; align-items: center; padding-left: 7px; min-width: 4%; }
+  .sc-val { font-size: 9px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .sc-label { font-size: 9px; font-weight: 700; white-space: nowrap; padding: 0 0 8px 0; vertical-align: middle; width: 80px; text-align: right; }
+
+  .calendar { padding: 24px 48px; }
+  .cal-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e4e9ec; }
+  .cal-row:last-child { border-bottom: none; }
+  .cal-date { font-size: 10px; color: #555; min-width: 46px; flex-shrink: 0; }
+  .cal-badge { font-size: 7.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 2px 5px; border: 1px solid; min-width: 50px; text-align: center; flex-shrink: 0; }
+  .cal-label { font-size: 12px; color: #1a1a1a; flex: 1; }
+  .cal-days { font-size: 9px; color: #aab4bc; white-space: nowrap; flex-shrink: 0; }
+
+  .weekly-mkt { background: #1a1a1a; padding: 16px 48px 14px; }
+  .wm-title { font-size: 9px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: #555; margin-bottom: 2px; }
+  .wm-subtitle { font-size: 8px; color: #444; margin-bottom: 12px; }
+  .wm-table { width: 100%; border-collapse: collapse; }
+  .wm-table th { font-size: 8px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #444; text-align: left; padding: 0 0 8px; border-bottom: 1px solid #2a2a2a; }
+  .wm-table th:not(:first-child) { text-align: right; }
+  .wm-table td { font-size: 11px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
+  .wm-table tr:last-child td { border-bottom: none; }
+  .wm-label { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #555; }
+  .wm-val { color: #d4cfc8; text-align: right; padding-left: 12px; }
+  .wm-chg { text-align: right; font-size: 10px; padding-left: 12px; }
+
+  .footer { background: #1a1a1a; padding: 22px 48px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-name { font-family: 'Playfair Display', serif; font-size: 14px; color: #f5f2ed; }
+  .footer-by { font-size: 10px; color: #666; letter-spacing: 1px; }
+
+  /* -- Hero image -- */
+  .hero-image { line-height: 0; }
+  .hero-image img { width: 100%; display: block; }
+
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .wrap { border: none; }
+    .header { padding: 28px 20px 20px; }
+    .pub-name { font-size: 26px; }
+    .ticker { padding: 6px 8px; }
+    .ticker-inner { flex-wrap: wrap; }
+    .tick-item { flex: 1 1 45%; padding: 8px 4px; }
+    .mkt-tab-nav { padding: 0 12px; }
+    .mkt-panel { padding: 0 8px; flex-wrap: wrap; }
+    .mkt-panel .tick-item { flex: 1 1 45%; }
+    .editor-note { padding: 20px 20px; }
+    .divider { padding: 0 20px; }
+    .sentiment { padding: 20px 20px; }
+    .story { padding: 20px 20px; }
+    .currency { padding: 20px 20px; }
+    .quote { padding: 20px 20px; }
+    .week { padding: 20px 20px; }
+    .footer { padding: 18px 20px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="pub-label">Context before the noise</div>
+    <div class="pub-name">The Opening Bell</div>
+    <div class="pub-meta">
+      <span>FRIDAY, JANUARY 01, 2027</span>
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="es" onclick="setLang('es')">ES</button>
+        <button class="lang-btn"        data-lang="en" onclick="setLang('en')">EN</button>
+      </div>
+      <span>NO. 106</span>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-inner">
+      <div class="tick-item">
+        <span class="tick-label">DXY</span>
+        <span class="tick-val">107.45</span>
+        <span class="tick-up">▲ 0.4%</span>
+      </div>
+      <div class="tick-item">
+        <span class="tick-label">10Y UST</span>
+        <span class="tick-val">5.20%</span>
+        <span class="tick-up">▲ 2.8%</span>
+      </div>
+      <div class="tick-item">
+        <span class="tick-label">VIX</span>
+        <span class="tick-val">17.69</span>
+        <span class="tick-up">▲ 5.2%</span>
+      </div>
+      <div class="tick-item">
+        <span class="tick-label">MSCI EM</span>
+        <span class="tick-val">$56.42</span>
+        <span class="tick-up">▲ 0.1%</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="mkt-strip">
+    <div class="mkt-tab-nav"><button class="mkt-tab-btn" data-group="eq" onclick="setMktTab('eq')">Global Equities</button><button class="mkt-tab-btn" data-group="co" onclick="setMktTab('co')">Commodities</button><button class="mkt-tab-btn" data-group="cr" onclick="setMktTab('cr')">Crypto</button></div>
+    <div class="mkt-panel" id="mkt-eq">
+        <div class="tick-item">
+          <span class="tick-label">S&P 500</span>
+          <span class="tick-val">7,266</span>
+          <span class="tick-down">▼ 1.7%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Nasdaq</span>
+          <span class="tick-val">24,493</span>
+          <span class="tick-down">▼ 1.8%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Euro Stoxx</span>
+          <span class="tick-val">6,301</span>
+          <span class="tick-up">▲ 0.1%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Nikkei</span>
+          <span class="tick-val">61,060</span>
+          <span class="tick-up">▲ 0.5%</span>
+        </div>
+    </div>
+    <div class="mkt-panel" id="mkt-co">
+        <div class="tick-item">
+          <span class="tick-label">Brent</span>
+          <span class="tick-val">$90</span>
+          <span class="tick-up">▲ 3.7%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Gold</span>
+          <span class="tick-val">$3,589</span>
+          <span class="tick-up">▲ 1.6%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Copper</span>
+          <span class="tick-val">$6.03</span>
+          <span class="tick-up">▲ 10.9%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Wheat</span>
+          <span class="tick-val">$5.48</span>
+          <span class="tick-down">▼ 0.6%</span>
+        </div>
+    </div>
+    <div class="mkt-panel" id="mkt-cr">
+        <div class="tick-item">
+          <span class="tick-label">Bitcoin</span>
+          <span class="tick-val">$49,374</span>
+          <span class="tick-up">▲ 0.1%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Ethereum</span>
+          <span class="tick-val">$1,613</span>
+          <span class="tick-up">▲ 1.0%</span>
+        </div>
+        <div class="tick-item">
+          <span class="tick-label">Solana</span>
+          <span class="tick-val">$60.65</span>
+          <span class="tick-up">▲ 1.5%</span>
+        </div>
+    </div>
+  </div>
+
+  <div class="editor-note">
+    <div class="lang-es"><p>Estimados humanos, bienvenidos a 2027: el año arranca con un arancel al cobre que ya está en vigor desde esta madrugada, un S&P que cierra 2026 con apenas un 7% de ganancia y una Reserva Federal que sigue subiendo tasas como si la inflación fuera un asunto personal. El menú para los próximos doce meses —guerra en Oriente Medio, tensión Washington-Pekín, petróleo caro y dólar fuerte— ya está servido, y nadie preguntó si teníamos hambre.</p></div>
+    <div class="lang-en"><p>Dear humans, welcome to 2027: the year kicks off with a copper tariff already in effect as of this morning, an S&P that closed 2026 with a meager 7% gain, and a Federal Reserve still hiking rates as though inflation were a personal matter. The menu for the next twelve months — Middle East war, Washington-Beijing tensions, expensive oil, and a strong dollar — has been set, and nobody asked if we were hungry.</p></div>
+    <div class="editor-sig">&mdash; Mac Roeconomics, Global Head of Conditional Optimism</div>
+  </div>
+
+  
+<div class="narrative-thread">
+  <div class="nt-label lang-es">Hilo del d&#237;a</div>
+  <div class="nt-label lang-en">Today&#39;s thread</div>
+  <p class="nt-text lang-es">El arranque de 2027 consolida un régimen de costes más altos en casi todos los frentes: aranceles al cobre que encarecen la manufactura y la electrónica, tasas de la Fed que se niegan a ceder, un dólar en máximos de dos años y un petróleo sostenido por la geopolítica; los activos de riesgo empiezan el año a la defensiva.</p>
+  <p class="nt-text lang-en">The start of 2027 cements a higher-cost regime on almost every front: copper tariffs raising manufacturing and electronics costs, a Fed unwilling to relent, a dollar at two-year highs, and oil sustained by geopolitics; risk assets begin the year on the defensive.</p>
+</div>
+
+  
+<div class="hero-image">
+  <img src="https://newsletter.mustardhq.dev/images/2027-01-01_hero.png" alt="Comercio">
+</div>
+
+  <div style='height:1px; background:#cdd4d9;'></div>
+
+  <div class="sentiment">
+    <div class="sentiment-header">
+      <span class="sentiment-label"
+            data-es="Sentimiento del D&#237;a"
+            data-en="Market Sentiment">Sentimiento del D&#237;a</span>
+      <span class="sentiment-reading risk-off lang-es">Aversión al Riesgo</span>
+      <span class="sentiment-reading risk-off lang-en">Risk-Off</span>
+    </div>
+    <div class="gauge-track">
+      <div class="gauge-marker risk-off" style="left:28%;"></div>
+    </div>
+    <div class="gauge-ticks">
+      <span data-es="Avers. al Riesgo" data-en="Risk-Off">Avers. al Riesgo</span>
+      <span data-es="Neutral"          data-en="Neutral">Neutral</span>
+      <span data-es="Apetito de Riesgo" data-en="Risk-On">Apetito de Riesgo</span>
+    </div>
+    <div class="sentiment-context lang-es">El VIX sube casi un 20% en la semana, el S&P cede un 1,7% en la jornada, el bono a 10 años toca el 5,20% y el oro aguanta en 3.589 dólares, señales clásicas de fuga hacia la seguridad.</div>
+    <div class="sentiment-context lang-en">The VIX is up nearly 20% on the week, the S&P drops 1.7% on the day, the 10-year Treasury hits 5.20%, and gold holds at $3,589 — classic safety-flight signals.</div>
+  </div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  
+  <div class="lead-label">&#9679; LEAD STORY</div>
+  <div class="story-meta">
+    <span class="story-source">La Tercera</span>
+    <span class="story-tag" data-es="Comercio" data-en="Trade">Comercio</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline story-headline-lead">Arancel del 15% al cobre entra en vigor hoy: Chile, que provee el 46% de las importaciones refinadas de EE.UU., enfrenta su mayor riesgo exportador en décadas</div>
+    <div class="story-body">Trump firmó la proclamación al amparo de la Sección 232 de la Ley de Expansión Comercial, imponiendo un arancel del 15% al cobre refinado desde hoy que se duplicará al 30% en enero de 2028; los cátodos —principal exportación chilena al mercado estadounidense— quedan gravados, mientras los concentrados y la chatarra quedan exentos. Chile, cuyas exportaciones de cobre entre enero y noviembre generaron 62.342 millones de dólares (53% del total exportado), tiene abierta una vía de negociación si cierra un acuerdo comercial recíproco con Washington antes de enero de 2028, pero la Cancillería ya anunció que planteará sus preocupaciones por canales bilaterales.</div>
+    <div class="context-note">El cobre ya sube un 10,9% en la jornada según los datos de mercado de hoy, confirmando que el mercado no esperó a que el arancel se aplicara para reaccionar; según el artículo de CNA, los precios en Londres llegaron a dispararse un 9% y Shanghái tocó su límite diario del 9%.</div>
+    <a href="https://www.latercera.com/pulso/noticia/trump-firma-arancel-de-15-al-cobre-refinado-una-medida-sensible-para-chile/" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline story-headline-lead">15% copper tariff takes effect today: Chile, which supplies 46% of U.S. refined copper imports, faces its biggest export risk in decades</div>
+    <div class="story-body">Trump signed the proclamation under Section 232 of the Trade Expansion Act, imposing a 15% tariff on refined copper starting today — doubling to 30% in January 2028 — with cathodes, Chile's main export to the U.S. market, caught in the net while concentrates and scrap are exempt. Chile, whose copper exports generated $62.3 billion between January and November (53% of total exports), has a negotiating window if it closes a reciprocal trade agreement with Washington before January 2028, but the Foreign Ministry has already said it will raise its concerns through bilateral channels.</div>
+    <div class="context-note">Copper is already up 10.9% on the day per today's market data, confirming the market didn't wait for the tariff to kick in; per the CNA article, London prices surged as much as 9% and Shanghai copper hit its 9% daily upper limit.</div>
+    <a href="https://www.latercera.com/pulso/noticia/trump-firma-arancel-de-15-al-cobre-refinado-una-medida-sensible-para-chile/" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  <span class="thread-badge" data-es="&#9679; Tasas: Fed" data-en="&#9679; Rates: Fed">&#9679; Tasas: Fed</span>
+  
+  <div class="story-meta">
+    <span class="story-source">CNBC</span>
+    <span class="story-tag" data-es="Tasas" data-en="Rates">Tasas</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">Actas de la Fed revelan que casi todos los miembros esperan más alzas de tasas; el rally de fin de año en Wall Street muere antes de nacer</div>
+    <div class="story-body">Las actas de la reunión de diciembre de la Reserva Federal mostraron que 'casi todos los participantes' consideraron apropiadas nuevas subidas de tasas y que varios elevaron su estimación del tipo neutral; un par de miembros incluso defendió un alza de 50 puntos básicos en diciembre, aunque finalmente se optó por 25. El S&P 500 cerró 2026 con una ganancia anual de apenas un 7%, muy por debajo del rendimiento de Europa, Japón o Corea del Sur, y las actas dejan claro que la Fed prioriza combatir la inflación sobre sostener los mercados.</div>
+    <div class="context-note">El bono del Tesoro a 10 años cotiza hoy al 5,20%, con un alza semanal del 3,4%, mientras el artículo de El Confidencial señala que los analistas descuentan entre dos y tres subidas de la Fed en 2027, la primera en enero.</div>
+    <a href="https://www.cnbc.com/2026/12/31/fed-reserve-minutes-jobless-claims-copper-tariff.html" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">Fed minutes show almost all members expect further rate hikes; Wall Street's year-end rally dies before it starts</div>
+    <div class="story-body">Minutes from the Federal Reserve's December meeting showed that 'almost all participants' judged further rate increases would likely be appropriate, several raised their estimates of the neutral rate, and a couple of members even advocated a 50-basis-point hike in December before settling for 25. The S&P 500 is set to close 2026 up just about 7% for the year, well below the returns of Europe, Japan, or South Korea, and the minutes make clear the Fed prioritizes fighting inflation over propping up markets.</div>
+    <div class="context-note">The 10-year Treasury yields 5.20% today, up 3.4% on the week, while the El Confidencial article notes analysts are pricing in two to three Fed hikes in 2027, starting in January.</div>
+    <a href="https://www.cnbc.com/2026/12/31/fed-reserve-minutes-jobless-claims-copper-tariff.html" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  <span class="thread-badge" data-es="&#9679; Tasas: Fed" data-en="&#9679; Rates: Fed">&#9679; Tasas: Fed</span>
+  
+  <div class="story-meta">
+    <span class="story-source">El Confidencial</span>
+    <span class="story-tag" data-es="FX" data-en="FX">FX</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">El euro cierra 2026 en su peor año desde 2015, con una caída del 10% frente al dólar y el cambio en mínimos de 22 meses</div>
+    <div class="story-body">El euro marcó un mínimo de 1,057 dólares, el nivel más bajo desde marzo de 2025, acumulando una pérdida del 10% en 2026 y más de un 12% desde el máximo de 1,2075 alcanzado en enero del año pasado. Analistas de Ebury, ING y PIMCO coinciden en que la divergencia de política monetaria —la Fed con nuevas alzas previstas y el BCE al final de su ciclo— y el excepcionalismo económico estadounidense no ofrecen argumentos sólidos para una recuperación significativa del euro a corto plazo.</div>
+    <div class="context-note">El DXY cotiza hoy en 107,45, con un alza del 1,3% semanal, consistente con el relato del artículo; la primera reunión del FOMC en 2027 está prevista para el 27 de enero, lo que convierte las próximas semanas en un periodo de alta sensibilidad cambiaria.</div>
+    <a href="https://www.elconfidencial.com/mercados/2026-12-31/euro-dolar-caida-tipos-1hms_4496769/" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">Euro closes 2026 with its worst annual loss since 2015, down 10% against the dollar and at 22-month lows</div>
+    <div class="story-body">The euro touched a low of $1.057, its weakest level since March 2025, accumulating a 10% loss in 2026 and more than 12% from its January high of $1.2075. Analysts at Ebury, ING, and PIMCO agree that the divergence in monetary policy — the Fed set to hike further while the ECB has ended its tightening cycle — and U.S. economic exceptionalism offer no solid arguments for a significant euro recovery in the near term.</div>
+    <div class="context-note">The DXY is at 107.45 today, up 1.3% on the week, consistent with the article's narrative; the first FOMC meeting of 2027 is scheduled for January 27, making the next few weeks a period of heightened currency sensitivity.</div>
+    <a href="https://www.elconfidencial.com/mercados/2026-12-31/euro-dolar-caida-tipos-1hms_4496769/" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  
+  
+  <div class="story-meta">
+    <span class="story-source">BBC News</span>
+    <span class="story-tag" data-es="Comercio" data-en="Trade">Comercio</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">Trump firma la ley que prohíbe los autos chinos en EE.UU. hasta 2042; Pekín responde con 'fuerte insatisfacción'</div>
+    <div class="story-body">Trump promulgó la Connected Vehicle Security Act, que prohíbe la importación, fabricación y venta de vehículos chinos en Estados Unidos hasta al menos 2042, con posibilidad de que el Departamento de Comercio extienda la prohibición indefinidamente; la ley también aplica a vehículos de Corea del Norte, Irán y Rusia, y extiende las restricciones a camiones y autobuses chinos pesados hasta 2032. La portavoz del Ministerio de Relaciones Exteriores de China, Mao Ning, calificó la medida de 'proteccionista' y afirmó que el país 'salvaguardará resueltamente sus legítimos derechos e intereses'.</div>
+    <div class="context-note">Según el artículo de Fortune sobre BYD, los tres grandes de Detroit —Ford, GM y Stellantis— terminarían 2026 con apenas el 37% del mercado estadounidense, su menor cuota histórica, lo que ilustra que la ley protege a una industria ya debilitada más que a una que gana la competencia.</div>
+    <a href="https://www.bbc.com/news/articles/cr622xg3x9z9o" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">Trump signs law banning Chinese cars from U.S. market until 2042; Beijing responds with 'strong dissatisfaction'</div>
+    <div class="story-body">Trump signed the Connected Vehicle Security Act, banning the import, manufacture, and sale of Chinese vehicles in the United States until at least 2042, with the Commerce Department empowered to extend the ban indefinitely; the law also applies to vehicles from North Korea, Iran, and Russia, and extends restrictions on Chinese heavy-duty trucks and buses to 2032. China's Foreign Ministry spokesperson Mao Ning called the measure 'protectionist' and said China 'will resolutely safeguard its own legitimate rights and interests.'</div>
+    <div class="context-note">Per the Fortune article on BYD, Detroit's Big Three — Ford, GM, and Stellantis — are set to finish 2026 with just 37% of the U.S. market, their lowest share on record, illustrating that the law protects an already-weakened industry rather than a winning one.</div>
+    <a href="https://www.bbc.com/news/articles/cr622xg3x9z9o" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  
+  
+  <div class="story-meta">
+    <span class="story-source">CNA</span>
+    <span class="story-tag" data-es="Macro" data-en="Macro">Macro</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">Xi declara que China alcanzó sus objetivos económicos en 2026 con un crecimiento del 4,6%, pero 2027 trae nubes de aranceles y consumo débil</div>
+    <div class="story-body">El presidente Xi Jinping anunció en su discurso de Año Nuevo que la economía china creció alrededor del 4,6% en 2026, dentro del rango objetivo de 4,5-5%, con un PIB proyectado de 148 billones de yuanes (22,2 billones de dólares), apoyado en exportaciones de manufactura relacionadas con la infraestructura de IA. Sin embargo, el consumo doméstico se mantuvo débil, el mercado inmobiliario siguió en contracción y las tensiones comerciales con EE.UU. y la UE amenazan con frenar el motor exportador en el nuevo año.</div>
+    <div class="context-note">El MSCI de mercados emergentes apenas sube un 0,1% en la jornada y cede un 1,2% en la semana, reflejando la cautela global sobre el crecimiento chino; el nuevo arancel al cobre firmado hoy añade otra capa de presión a las cadenas de suministro que alimentan esas exportaciones.</div>
+    <a href="https://www.channelnewsasia.com/east-asia/xi-says-china-attains-major-economic-goals-6744661" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">Xi declares China met its 2026 economic goals with 4.6% growth, but tariffs and weak consumption cloud 2027</div>
+    <div class="story-body">President Xi Jinping announced in his New Year address that China grew around 4.6% in 2026, within the official 4.5–5% target range, with GDP projected at 148 trillion yuan ($22.2 trillion), underpinned by booming exports tied to the global AI infrastructure investment race. However, domestic consumption remained sluggish, the property market downturn persisted, and mounting trade tensions with the U.S. and EU threaten to brake the export engine in the year ahead.</div>
+    <div class="context-note">The MSCI EM is up just 0.1% on the day and down 1.2% on the week, reflecting global caution about Chinese growth; today's newly enacted copper tariff adds another layer of pressure to the supply chains that underpin those exports.</div>
+    <a href="https://www.channelnewsasia.com/east-asia/xi-says-china-attains-major-economic-goals-6744661" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  
+  
+  <div class="story-meta">
+    <span class="story-source">Fortune</span>
+    <span class="story-tag" data-es="Mercados" data-en="Markets">Mercados</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">SMBC toma el control de Yes Bank en una operación de 7.500 millones de dólares, la mayor inversión extranjera en la banca india</div>
+    <div class="story-body">Sumitomo Mitsui Banking Corp (SMBC) acordó elevar su participación en Yes Bank del 24,9% a al menos el 62% mediante una inyección de hasta 531.800 millones de rupias (5.700 millones de dólares) y la fusión de sus cuatro sucursales indias en el banco; la operación valorada en hasta 7.500 millones de dólares supera el récord previo de Fairfax en IDBI Bank y convertiría a Yes Bank en el quinto banco privado de India por activos. La transacción requiere la aprobación del Banco de la Reserva de India, el gobierno y los reguladores japoneses, y se espera que se complete en el transcurso de 2027.</div>
+    <div class="context-note">El acuerdo llega en un momento en que los mercados emergentes están bajo presión —el MSCI EM baja un 1,2% en la semana— pero India sigue atrayendo capital extranjero de largo plazo, lo que contrasta con la aversión al riesgo dominante en el resto del universo emergente.</div>
+    <a href="https://fortune.com/2026/12/31/smbc-yes-bank-takeover-india-record-deal/" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">SMBC takes control of Yes Bank in a $7.5 billion deal, the largest-ever foreign investment in Indian banking</div>
+    <div class="story-body">Sumitomo Mitsui Banking Corp agreed to raise its stake in Yes Bank from 24.9% to at least 62% through a cash injection of up to 531.8 billion rupees ($5.7 billion) and the merger of its four Indian branches into the bank; the deal, valued at up to $7.5 billion, surpasses Fairfax's prior record investment in IDBI Bank and would make Yes Bank India's fifth-largest private lender by assets. The transaction requires approval from the Reserve Bank of India, the government, and Japanese regulators, and is expected to close during 2027.</div>
+    <div class="context-note">The deal arrives as emerging markets face pressure — MSCI EM is down 1.2% on the week — but India continues to attract long-term foreign capital, contrasting with the risk-off mood dominating the rest of the emerging-market universe.</div>
+    <a href="https://fortune.com/2026/12/31/smbc-yes-bank-takeover-india-record-deal/" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="story">
+  
+  
+  <div class="story-meta">
+    <span class="story-source">BusinessLine</span>
+    <span class="story-tag" data-es="Energía" data-en="Energy">Energía</span>
+  </div>
+  <div class="lang-es">
+    <div class="story-headline">El petróleo lidera las ganancias en materias primas durante 2026 gracias a la guerra con Irán; los metales preciosos se desploman por las tasas altas y el dólar fuerte</div>
+    <div class="story-body">El Brent y el WTI terminan 2026 con ganancias anuales de alrededor del 43% y el 37% respectivamente, sus mayores subidas desde 2021, impulsadas por las disrupciones en el Estrecho de Ormuz que llevaron el crudo a máximos históricos por encima de 160 dólares por barril en abril; en el extremo opuesto, el oro cayó alrededor de un 37% desde su récord de enero de 5.594 dólares por onza, su mayor caída anual desde 2013, arrastrado por el alza de tasas y un dólar que sube casi un 9% en el año. Ole Hansen, de Saxo Bank, advierte que 2027 podría ser otro año volátil para las materias primas, con el dólar en máximos de varios meses, sin paz en Oriente Medio y el fenómeno de El Niño golpeando la producción agrícola.</div>
+    <div class="context-note">El Brent cotiza hoy en 90 dólares, con un alza del 3,7% en la jornada, y el oro en 3.589 dólares subiendo un 1,6%, niveles que ilustran el doble efecto de la geopolítica: encarece la energía y, al mismo tiempo, empieza a devolver atractivo a los refugios tradicionales conforme la inflación amenaza con persistir.</div>
+    <a href="https://www.thehindubusinessline.com/markets/commodities/oil-top-gainer-among-commodities-in-2026-precious-metals-take-a-beating/article71875351.ece" class="read-more">Leer m&aacute;s &rarr;</a>
+  </div>
+  <div class="lang-en">
+    <div class="story-headline">Oil leads commodity gains in 2026 on Iran war; precious metals suffer steepest losses as rates rise and the dollar surges</div>
+    <div class="story-body">Brent and WTI are on track to end 2026 up around 43% and 37% respectively, their biggest annual gains since 2021, driven by disruptions through the Strait of Hormuz that pushed crude to all-time highs above $160 a barrel in April; at the other extreme, gold fell around 37% from its January record of $5,594.82 an ounce, its worst annual decline since 2013, weighed down by rising interest rates and a dollar that is up nearly 9% for the year. Ole Hansen of Saxo Bank warns 2027 could be another volatile year for commodities, with the dollar at multi-month highs, no peace in the Middle East, and an exceptional El Niño weather pattern hitting agricultural output.</div>
+    <div class="context-note">Brent is at $90 today, up 3.7% on the day, and gold at $3,589 up 1.6%, levels that illustrate geopolitics' dual effect: it makes energy more expensive while simultaneously beginning to restore the appeal of traditional safe havens as inflation threatens to persist.</div>
+    <a href="https://www.thehindubusinessline.com/markets/commodities/oil-top-gainer-among-commodities-in-2026-precious-metals-take-a-beating/article71875351.ece" class="read-more">Read more &rarr;</a>
+  </div>
+</div>
+
+  
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+
+  <div class="currency">
+    <div class="currency-header">
+      <div class="section-title"
+           data-es="Tipo de Cambio"
+           data-en="Exchange Rates">Tipo de Cambio</div>
+      <div class="currency-toggle"><button class="currency-btn active" data-base="MXN" onclick="setCurrencyBase('MXN')">MXN</button><button class="currency-btn " data-base="USD" onclick="setCurrencyBase('USD')">USD</button><button class="currency-btn " data-base="BRL" onclick="setCurrencyBase('BRL')">BRL</button><button class="currency-btn " data-base="EUR" onclick="setCurrencyBase('EUR')">EUR</button><button class="currency-btn " data-base="CNY" onclick="setCurrencyBase('CNY')">CNY</button></div>
+    </div>
+    
+    <div class="currency-view" data-base="MXN" style="">
+      <table class="currency-table">
+        <thead>
+          <tr>
+            <th data-es="Par" data-en="Pair">Par</th>
+            <th data-es="Tipo" data-en="Rate">Tipo</th>
+            <th style="text-align:right;">1D</th>
+            <th style="text-align:right;">1W</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="pair">MXN / USD</td>
+        <td>0.04995</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.02%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.79%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / BRL</td>
+        <td>0.2850</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.21%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.23%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / EUR</td>
+        <td>0.04734</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.41%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.58%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / CNY</td>
+        <td>0.3329</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.62%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.39%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / CAD</td>
+        <td>0.0723</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.26%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.02%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / GBP</td>
+        <td>0.03944</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.25%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.14%</td>
+      </tr>
+      <tr>
+        <td class="pair">MXN / JPY</td>
+        <td>8.12</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.06%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.40%</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="currency-view" data-base="USD" style="display:none;">
+      <table class="currency-table">
+        <thead>
+          <tr>
+            <th data-es="Par" data-en="Pair">Par</th>
+            <th data-es="Tipo" data-en="Rate">Tipo</th>
+            <th style="text-align:right;">1D</th>
+            <th style="text-align:right;">1W</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="pair">USD / MXN</td>
+        <td>20.0189</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.02%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.80%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / BRL</td>
+        <td>5.7054</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.20%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.03%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / EUR</td>
+        <td>0.94769</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.43%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.39%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / CNY</td>
+        <td>6.6650</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.60%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.60%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / CAD</td>
+        <td>1.4464</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.28%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.81%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / GBP</td>
+        <td>0.78945</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.27%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.94%</td>
+      </tr>
+      <tr>
+        <td class="pair">USD / JPY</td>
+        <td>162.55</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.08%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.40%</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="currency-view" data-base="BRL" style="display:none;">
+      <table class="currency-table">
+        <thead>
+          <tr>
+            <th data-es="Par" data-en="Pair">Par</th>
+            <th data-es="Tipo" data-en="Rate">Tipo</th>
+            <th style="text-align:right;">1D</th>
+            <th style="text-align:right;">1W</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="pair">BRL / MXN</td>
+        <td>3.5088</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.21%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.23%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / USD</td>
+        <td>0.17527</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.20%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.02%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / EUR</td>
+        <td>0.16610</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.63%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.35%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / CNY</td>
+        <td>1.1682</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.40%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.62%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / CAD</td>
+        <td>0.2535</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.47%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.22%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / GBP</td>
+        <td>0.13837</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.46%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.09%</td>
+      </tr>
+      <tr>
+        <td class="pair">BRL / JPY</td>
+        <td>28.49</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.27%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.63%</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="currency-view" data-base="EUR" style="display:none;">
+      <table class="currency-table">
+        <thead>
+          <tr>
+            <th data-es="Par" data-en="Pair">Par</th>
+            <th data-es="Tipo" data-en="Rate">Tipo</th>
+            <th style="text-align:right;">1D</th>
+            <th style="text-align:right;">1W</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="pair">EUR / MXN</td>
+        <td>21.1239</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.41%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.58%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / USD</td>
+        <td>1.05520</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.43%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.37%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / BRL</td>
+        <td>6.0203</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.62%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.35%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / CNY</td>
+        <td>7.0329</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.02%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 1.96%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / CAD</td>
+        <td>1.5262</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.15%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.57%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / GBP</td>
+        <td>0.83303</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.16%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.44%</td>
+      </tr>
+      <tr>
+        <td class="pair">EUR / JPY</td>
+        <td>171.52</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.35%</td>
+        <td style="color:#b84a3a; text-align:right;">▼ 0.98%</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="currency-view" data-base="CNY" style="display:none;">
+      <table class="currency-table">
+        <thead>
+          <tr>
+            <th data-es="Par" data-en="Pair">Par</th>
+            <th data-es="Tipo" data-en="Rate">Tipo</th>
+            <th style="text-align:right;">1D</th>
+            <th style="text-align:right;">1W</th>
+          </tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="pair">CNY / MXN</td>
+        <td>3.0036</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.62%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.41%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / USD</td>
+        <td>0.15004</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.60%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.60%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / BRL</td>
+        <td>0.8560</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.41%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.64%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / EUR</td>
+        <td>0.14219</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.03%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 2.00%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / CAD</td>
+        <td>0.2170</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.88%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.42%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / GBP</td>
+        <td>0.11845</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.87%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.55%</td>
+      </tr>
+      <tr>
+        <td class="pair">CNY / JPY</td>
+        <td>24.39</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 0.68%</td>
+        <td style="color:#4a9e6a; text-align:right;">▲ 1.00%</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="weekly-mkt">
+  <div class="wm-title" data-es="La Semana en Mercados &middot; Dec 28&ndash;01, 2027" data-en="Week in Markets &middot; Dec 28&ndash;01, 2027">La Semana en Mercados &middot; Dec 28&ndash;01, 2027</div>
+  <div class="wm-subtitle" data-es="1D = var. diaria &nbsp;&middot;&nbsp; 1S = var. semanal" data-en="1D = daily change &nbsp;&middot;&nbsp; 1W = weekly change">1D = var. diaria &nbsp;&middot;&nbsp; 1S = var. semanal</div>
+  <table class="wm-table">
+    <thead>
+      <tr>
+        <th data-es="Indicador" data-en="Indicator">Indicador</th>
+        <th style="text-align:right;" data-es="Valor" data-en="Value">Valor</th>
+        <th style="text-align:right;">1D</th>
+        <th style="text-align:right;" data-es="1S" data-en="1W">1S</th>
+      </tr>
+    </thead>
+    <tbody>
+        <tr>
+          <td class="wm-label">DXY</td>
+          <td class="wm-val">107.45</td>
+          <td class="wm-chg tick-up">▲ 0.4%</td>
+          <td class="wm-chg tick-up">▲ 1.3%</td>
+        </tr>
+        <tr>
+          <td class="wm-label">10Y UST</td>
+          <td class="wm-val">5.20%</td>
+          <td class="wm-chg tick-up">▲ 2.8%</td>
+          <td class="wm-chg tick-up">▲ 3.4%</td>
+        </tr>
+        <tr>
+          <td class="wm-label">VIX</td>
+          <td class="wm-val">17.69</td>
+          <td class="wm-chg tick-up">▲ 5.2%</td>
+          <td class="wm-chg tick-up">▲ 19.4%</td>
+        </tr>
+        <tr>
+          <td class="wm-label">MSCI EM</td>
+          <td class="wm-val">$56.42</td>
+          <td class="wm-chg tick-up">▲ 0.1%</td>
+          <td class="wm-chg tick-down">▼ 1.2%</td>
+        </tr>
+    </tbody>
+  </table>
+</div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="calendar">
+  <div class="section-title"
+       data-es="Pr&oacute;ximas Fechas Clave"
+       data-en="Key Upcoming Dates">Pr&oacute;ximas Fechas Clave</div>
+  
+</div>
+
+  
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+
+  <div class="quote">
+    <span class="quote-mark">&ldquo;</span>
+    <div class="lang-es">
+      <div class="quote-text">The global competition for this strategically important metal is set to intensify following the US tariff announcement. At a time when demand for electrification is growing, regional physical supply is already tight, major miners are struggling to meet production targets, and new mining projects face lengthy development timelines, the introduction of tariffs risks further restricting the free flow of available metal.</div>
+      <div class="quote-attr">Ole Hansen, head of commodity strategy at Saxo Bank, vía CNA</div>
+    </div>
+    <div class="lang-en">
+      <div class="quote-text">The global competition for this strategically important metal is set to intensify following the US tariff announcement. At a time when demand for electrification is growing, regional physical supply is already tight, major miners are struggling to meet production targets, and new mining projects face lengthy development timelines, the introduction of tariffs risks further restricting the free flow of available metal.</div>
+      <div class="quote-attr">Ole Hansen, head of commodity strategy at Saxo Bank, vía CNA</div>
+    </div>
+  </div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div class="week">
+  <div class="section-title"
+       data-es="Resumen Semanal &middot; Dec 28&ndash;01, 2027"
+       data-en="Week in Review &middot; Dec 28&ndash;01, 2027">Resumen Semanal &middot; Dec 28&ndash;01, 2027</div>
+  <div class="timeline">
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-day" data-es="Lun" data-en="Mon">Lun</div>
+          <div class="tl-dot "></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <span class="tl-tag" data-es="Macro" data-en="Macro">Macro</span>
+          <div class="lang-es">
+            <div class="tl-headline">El bono chino a 10 años rompe el 1,5% por primera vez en la historia, señal de posible recesión</div>
+            <div class="tl-body">El rendimiento del bono soberano chino a 10 años cayó por debajo del 1,49% la semana pasada, su nivel más bajo desde que existen registros, mientras el Shanghai...</div>
+          </div>
+          <div class="lang-en">
+            <div class="tl-headline">El bono chino a 10 años rompe el 1,5% por primera vez en la historia, señal de posible recesión</div>
+            <div class="tl-body">El rendimiento del bono soberano chino a 10 años cayó por debajo del 1,49% la semana pasada, su nivel más bajo desde que existen registros, mientras el Shanghai...</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-day" data-es="Mar" data-en="Tue">Mar</div>
+          <div class="tl-dot "></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <span class="tl-tag" data-es="Tasas" data-en="Rates">Tasas</span>
+          <div class="lang-es">
+            <div class="tl-headline">Trump llama a la Fed el enemigo 'más peligroso' de EE.UU. y exige tasas más bajas</div>
+            <div class="tl-body">El presidente Trump publicó el domingo en Truth Social que la Reserva Federal —no China ni Rusia— es el enemigo 'más grande y peligroso' de Estados Unidos, desp...</div>
+          </div>
+          <div class="lang-en">
+            <div class="tl-headline">Trump llama a la Fed el enemigo 'más peligroso' de EE.UU. y exige tasas más bajas</div>
+            <div class="tl-body">El presidente Trump publicó el domingo en Truth Social que la Reserva Federal —no China ni Rusia— es el enemigo 'más grande y peligroso' de Estados Unidos, desp...</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-day" data-es="Mié" data-en="Wed">Mié</div>
+          <div class="tl-dot "></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <span class="tl-tag" data-es="Mercados" data-en="Markets">Mercados</span>
+          <div class="lang-es">
+            <div class="tl-headline">Los mercados absorben el ataque de EE.UU. a Cuba mientras el petróleo sube por ataques a petroleros en el Estrecho de Ormuz</div>
+            <div class="tl-body">El Departamento de Defensa ejecutó un ataque de precisión contra el programa de drones y misiles de Cuba, pero la ausencia de represalias inmediatas permitió qu...</div>
+          </div>
+          <div class="lang-en">
+            <div class="tl-headline">Los mercados absorben el ataque de EE.UU. a Cuba mientras el petróleo sube por ataques a petroleros en el Estrecho de Ormuz</div>
+            <div class="tl-body">El Departamento de Defensa ejecutó un ataque de precisión contra el programa de drones y misiles de Cuba, pero la ausencia de represalias inmediatas permitió qu...</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-day" data-es="Jue" data-en="Thu">Jue</div>
+          <div class="tl-dot "></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <span class="tl-tag" data-es="Tasas" data-en="Rates">Tasas</span>
+          <div class="lang-es">
+            <div class="tl-headline">Wall Street cierra 2026 en suspenso: las actas de la Fed y el rally de Navidad que nunca llegó</div>
+            <div class="tl-body">Los futuros de Wall Street oscilan cerca de la línea plana mientras los inversores esperan las actas de la reunión de diciembre de la Fed, donde el banco centra...</div>
+          </div>
+          <div class="lang-en">
+            <div class="tl-headline">Wall Street cierra 2026 en suspenso: las actas de la Fed y el rally de Navidad que nunca llegó</div>
+            <div class="tl-body">Los futuros de Wall Street oscilan cerca de la línea plana mientras los inversores esperan las actas de la reunión de diciembre de la Fed, donde el banco centra...</div>
+          </div>
+        </div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-day" data-es="Vie" data-en="Fri">Vie</div>
+          <div class="tl-dot active"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <span class="tl-tag" data-es="Comercio" data-en="Trade">Comercio</span>
+          <div class="lang-es">
+            <div class="tl-headline">Arancel del 15% al cobre entra en vigor hoy: Chile, que provee el 46% de las importaciones refinadas de EE.UU., enfrenta su mayor riesgo exportador en décadas</div>
+            <div class="tl-body">Trump firmó la proclamación al amparo de la Sección 232 de la Ley de Expansión Comercial, imponiendo un arancel del 15% al cobre refinado desde hoy que se dupli...</div>
+          </div>
+          <div class="lang-en">
+            <div class="tl-headline">Arancel del 15% al cobre entra en vigor hoy: Chile, que provee el 46% de las importaciones refinadas de EE.UU., enfrenta su mayor riesgo exportador en décadas</div>
+            <div class="tl-body">Trump firmó la proclamación al amparo de la Sección 232 de la Ley de Expansión Comercial, imponiendo un arancel del 15% al cobre refinado desde hoy que se dupli...</div>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div style="padding:24px 48px 16px;">
+  <div class="section-title"
+       data-es="Sentimiento Semanal &middot; Dec 28&ndash;01, 2027"
+       data-en="Weekly Sentiment &middot; Dec 28&ndash;01, 2027">Sentimiento Semanal &middot; Dec 28&ndash;01, 2027</div>
+  <table class="sc-table" style="margin-top:14px;">
+    <tbody>
+      <tr>
+        <td class="sc-day" data-es="Lun" data-en="Mon">Lun</td>
+        <td class="sc-track-cell">
+          <div class="sc-track">
+            <div class="sc-bar" style="width:52%; background:#e8a030;">
+              <span class="sc-val">52</span>
+            </div>
+          </div>
+        </td>
+        <td class="sc-label" style="color:#e8a030;" data-es="Cauteloso" data-en="Cautious">Cauteloso</td>
+      </tr>
+      <tr>
+        <td class="sc-day" data-es="Mar" data-en="Tue">Mar</td>
+        <td class="sc-track-cell">
+          <div class="sc-track">
+            <div class="sc-bar" style="width:47%; background:#e8a030;">
+              <span class="sc-val">48</span>
+            </div>
+          </div>
+        </td>
+        <td class="sc-label" style="color:#e8a030;" data-es="Cauteloso" data-en="Cautious">Cauteloso</td>
+      </tr>
+      <tr>
+        <td class="sc-day" data-es="Mié" data-en="Wed">Mié</td>
+        <td class="sc-track-cell">
+          <div class="sc-track">
+            <div class="sc-bar" style="width:41%; background:#e8a030;">
+              <span class="sc-val">42</span>
+            </div>
+          </div>
+        </td>
+        <td class="sc-label" style="color:#e8a030;" data-es="Cauteloso" data-en="Cautious">Cauteloso</td>
+      </tr>
+      <tr>
+        <td class="sc-day" data-es="Jue" data-en="Thu">Jue</td>
+        <td class="sc-track-cell">
+          <div class="sc-track">
+            <div class="sc-bar" style="width:36%; background:#e8a030;">
+              <span class="sc-val">38</span>
+            </div>
+          </div>
+        </td>
+        <td class="sc-label" style="color:#e8a030;" data-es="Cauteloso" data-en="Cautious">Cauteloso</td>
+      </tr>
+      <tr>
+        <td class="sc-day" data-es="Vie" data-en="Fri">Vie</td>
+        <td class="sc-track-cell">
+          <div class="sc-track">
+            <div class="sc-bar" style="width:25%; background:#d4695a;">
+              <span class="sc-val">28</span>
+            </div>
+          </div>
+        </td>
+        <td class="sc-label" style="color:#d4695a;" data-es="Aversión" data-en="Risk-Off">Aversión</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div style="padding:24px 48px 8px;">
+  <div class="section-title" style="margin-bottom:4px;"
+       data-es="Cómo se movieron los mercados"
+       data-en="How markets moved">Cómo se movieron los mercados</div>
+  <div class="lang-es" style="font-size:12px; color:#8a9aa4; margin-bottom:12px; line-height:1.5;">Antes de la apertura de los mercados · cierre del jueves frente al cierre del viernes anterior, más los movimientos de la noche</div>
+  <div class="lang-en" style="font-size:12px; color:#8a9aa4; margin-bottom:12px; line-height:1.5;">Before the markets open · Thursday's close vs. last Friday's close, plus overnight moves</div>
+  <div class="lang-es"><img src="https://newsletter.mustardhq.dev/markets-2026-W53.png" style="width:100%; max-width:720px; display:block; border:1px solid #cdd4d9;" alt="Gráfica de la semana en mercados: cambio semanal por activo"/></div>
+  <div class="lang-en"><img src="https://newsletter.mustardhq.dev/markets-2026-W53.png" style="width:100%; max-width:720px; display:block; border:1px solid #cdd4d9;" alt="Chart of the week in markets: weekly change by asset"/></div>
+  <div class="lang-es" style="margin-top:10px; font-size:13px; color:#1a1a1a;">Mejor: Copper +10.5% · Peor: Nasdaq −2.8%</div>
+  <div class="lang-en" style="margin-top:10px; font-size:13px; color:#1a1a1a;">Best: Copper +10.5% · Worst: Nasdaq −2.8%</div>
+</div>
+
+  
+
+<div class="divider">
+  <div class="line"></div>
+  <svg width="14" height="14" viewBox="0 0 18 18" fill="none">
+    <rect x="7" y="0" width="4" height="4" fill="#b0bec8"/>
+    <rect x="0" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="14" y="7" width="4" height="4" fill="#b0bec8"/>
+    <rect x="7" y="14" width="4" height="4" fill="#b0bec8"/>
+  </svg>
+  <div class="line"></div>
+</div>
+<div style="padding:24px 48px 8px;">
+  <div class="section-title"
+       data-es="La Semana en Palabras"
+       data-en="The Week in Words">La Semana en Palabras</div>
+  <div class="lang-es"><img src="https://newsletter.mustardhq.dev/wordcloud-2026-W53.png" style="width:100%; border:1px solid #cdd4d9;" alt="Nube de palabras de la semana"/></div>
+  <div class="lang-en"><img src="https://newsletter.mustardhq.dev/wordcloud-en-2026-W53.png" style="width:100%; border:1px solid #cdd4d9;" alt="Word cloud of the week"/></div>
+</div>
+
+  <div class="footer">
+    <span class="footer-name">The Opening Bell</span>
+    <span class="footer-by lang-es">por Mac Roeconomics, Global Head of Conditional Optimism</span>
+    <span class="footer-by lang-en">by Mac Roeconomics, Global Head of Conditional Optimism</span>
+  </div>
+
+</div>
+
+<script>
+  function setLang(lang) {
+    document.querySelectorAll('.lang-es').forEach(el => el.style.display = lang === 'es' ? '' : 'none');
+    document.querySelectorAll('.lang-en').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    // swap static labels
+    document.querySelectorAll('[data-es]').forEach(el => {
+      el.textContent = lang === 'es' ? el.dataset.es : el.dataset.en;
+    });
+    localStorage.setItem('nlLang', lang);
+  }
+  (function(){
+    var saved = localStorage.getItem('nlLang') || 'es';
+    setLang(saved);
+  })();
+
+  function setCurrencyBase(base) {
+    document.querySelectorAll('.currency-view').forEach(el => {
+      el.style.display = el.dataset.base === base ? '' : 'none';
+    });
+    document.querySelectorAll('.currency-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.base === base);
+    });
+    localStorage.setItem('nlCurrencyBase', base);
+  }
+  (function(){
+    var savedBase = localStorage.getItem('nlCurrencyBase') || 'MXN';
+    setCurrencyBase(savedBase);
+  })();
+
+  function setMktTab(group) {
+    document.querySelectorAll('.mkt-panel').forEach(function(p) { p.classList.remove('visible'); });
+    var panel = document.getElementById('mkt-' + group);
+    if (panel) panel.classList.add('visible');
+    document.querySelectorAll('.mkt-tab-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.group === group);
+    });
+  }
+  (function(){ setMktTab('eq'); })();
+</script>
+
+</body>
+</html>
